@@ -785,6 +785,13 @@ so figures stay in `data/interim/erw_siting/report/figures/`.
   plan is kept in `private/` (not in git). Money data is missing, so a new **analysis 02 (ERW
   economics in Colombia)** is planned in [`cdr_market_colombia.md`](cdr_market_colombia.md) with
   research modules R11–R16 run by David.
+- **F8b step 1 (2026-11-30)** — `erw_siting/post_figures.py` builds the reference figures of the
+  series from the cell database and `results.json` (7 new figures + copies of the 5 published F8
+  figures), each with a CSV of every number shown, into gitignored `private/linkedin_images/`.
+  Two-metric comparisons (P08 Meta without its main unit, P09 Tolima without ultramafic rock) use
+  one panel per metric, because a shared axis mixing %, kg and km misleads. Image-AI prompts and
+  the verification checklist stay private. Numbers shown only in these CSVs (not in
+  `results.json`) are not quoted in post text until added to `results.json`.
 
 ---
 

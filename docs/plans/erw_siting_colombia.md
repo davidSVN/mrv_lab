@@ -48,7 +48,7 @@ Decision IDs (D-xx, with hyphen) and rules (R-xx) are explained in the journal. 
 | F1–F6 national | Scale to the country | ⏳ | — |
 | F7 | Monte Carlo + sensitivity | ✅ | First run done 2026-11-18 (D-60; ~90 s): per-cell draws in npz (~230 MB), P5/P50/P95 and P(net > 0) in `cell_results`, tornado, 5 assumption scenarios. Results internal (D-08). Pending David's review. Second round run (D-62): s6 no ultramafic, s7 Rinder fine grinding (verified), s8 temperature 1996–2025; light results history. Approved by David 2026-11-18 (D-63) |
 | F8 | Publication: README (Data, Method, Result, Limitations), figures, `results.json`, municipal tables | ✅ | README, `results.json`, 5 figures and municipal table published (D-65 to D-68); SGC risk accepted by David |
-| F8b | Publication series (up to 12 LinkedIn posts in English, business audience); plan kept private | 🔄 | Plan v0.1 written (D-69); posts 11–12 need analysis 02 |
+| F8b | Publication series (up to 12 LinkedIn posts in English, business audience); plan kept private | 🔄 | Plan v0.1 written (D-69); reference figures + data built (`post_figures.py`); posts 11–12 need analysis 02 |
 | A02 | Analysis 02: ERW economics in Colombia ([plan](cdr_market_colombia.md)) | ⏳ | Waiting for research R11–R16 (David) |
 | R10 SGC licence research | Licence of the SGC geodatabase from public documents, legal frame, alternatives (David, separate chat) | ⏳ | Prompt given 2026-11-19; written evidence of CC BY 4.0 for the GDB would lift D-08 |
 | F9 | Migration to PostgreSQL + PostGIS (same schema, `ogr2ogr`) | ⏳ | Triggered by a dashboard / web app, several writers or national scale (D-44) |
