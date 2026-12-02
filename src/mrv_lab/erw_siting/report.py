@@ -172,6 +172,34 @@ def results_entries(table: pd.DataFrame, as_of: str | None = None) -> list[dict]
     return out
 
 
+def cell_count_entries(table: pd.DataFrame, as_of: str | None = None) -> list[dict]:
+    """Grid cells (1 km x 1 km) in the three departments: all, and candidates (D-56 filters).
+
+    Border cells are clipped to their department, so the candidate area in km² (sum of
+    ``area_in_department_km2``) is slightly smaller than the candidate cell count.
+    """
+    as_of = as_of or date.today().isoformat()
+    base = table[table["scenario_id"] == db.BASE_SCENARIO]
+    return [
+        _entry(
+            "n_cells_total_3_departments",
+            base["cell_id"].nunique(),
+            "cells",
+            "1 km x 1 km grid cells covering Meta, Tolima and Valle del Cauca before the four "
+            "hard filters (D-56)",
+            as_of,
+        ),
+        _entry(
+            "n_cells_candidate_3_departments",
+            base.loc[base["candidate"] == 1, "cell_id"].nunique(),
+            "cells",
+            "Grid cells passing the four hard filters (D-56) in Meta, Tolima and Valle del "
+            "Cauca; border cells are partial, so their area is the sum of candidate_area_km2_*",
+            as_of,
+        ),
+    ]
+
+
 def municipal_entries(munis: pd.DataFrame, as_of: str | None = None) -> list[dict]:
     """Per department: municipalities with candidate land and with land where P(net > 0) > 0.8."""
     as_of = as_of or date.today().isoformat()
@@ -499,6 +527,7 @@ def run(path: Path | None = None) -> dict[str, Path]:
     paths = {"municipalities": out_dir / "tables" / "municipalities.csv"}
     munis = municipalities.run(table, paths["municipalities"], path)
     entries += municipal_entries(munis, entries[0]["as_of"] if entries else None)
+    entries += cell_count_entries(table)
     paths["results"] = out_dir / "results.json"
     paths["results"].write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
 

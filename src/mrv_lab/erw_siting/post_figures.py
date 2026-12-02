@@ -56,6 +56,8 @@ def study_area_map(cells, base, sources, depts, folder: Path) -> tuple[Path, pd.
     """P01: candidate farmland and potential rock sources."""
     gdf = cells.merge(base[["cell_id", "candidate", "department"]], on="cell_id")
     area = base[base["candidate"] == 1].groupby("department")["area_in_department_km2"].sum()
+    n_candidate = base.loc[base["candidate"] == 1, "cell_id"].nunique()
+    n_total = base["cell_id"].nunique()
     xmin, ymin, xmax, ymax = cells.total_bounds
     apta = sources[sources["final_class"] == "Apta"].cx[xmin:xmax, ymin:ymax]
     fig, ax = rp._new_figure(left=0.05)
@@ -72,7 +74,8 @@ def study_area_map(cells, base, sources, depts, folder: Path) -> tuple[Path, pd.
         fig,
         f"{area.sum():,.0f} km² of farmland screened, one 1 km cell at a time",
         "Candidate farmland (green) in Meta, Tolima and Valle del Cauca and potential sources of "
-        "mafic and ultramafic rock near truck roads (black dots); 132,264 cells",
+        f"mafic and ultramafic rock near truck roads (black dots); {n_candidate:,} candidate "
+        f"cells out of {n_total:,}",
     )
     data = area.rename("candidate_area_km2").reset_index().assign(rock_sources_shown=len(apta))
     return rp._finish(fig, "P01_study_area_map", folder), data

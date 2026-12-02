@@ -792,6 +792,12 @@ so figures stay in `data/interim/erw_siting/report/figures/`.
   one panel per metric, because a shared axis mixing %, kg and km misleads. Image-AI prompts and
   the verification checklist stay private. Numbers shown only in these CSVs (not in
   `results.json`) are not quoted in post text until added to `results.json`.
+- **Fix (2026-12-02)** — The P01 subtitle carried a hardcoded "132,264 cells", read as if all were
+  candidate farmland. 132,264 is the full grid of the three departments; 21,977 cells pass the four
+  hard filters (D-56), and their area is 21,930 km² because border cells are partial. The subtitle is
+  now computed from the cell table, and `report.cell_count_entries` adds
+  `n_cells_total_3_departments` and `n_cells_candidate_3_departments` to `results.json` (appended;
+  the other 71 entries are unchanged).
 
 ---
 

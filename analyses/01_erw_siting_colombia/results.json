@@ -495,5 +495,19 @@
     "unit": "municipalities",
     "description": "Municipalities of Valle del Cauca with candidate land where P(net > 0) > 0.8, medium grain",
     "as_of": "2026-11-25"
+  },
+  {
+    "key": "n_cells_total_3_departments",
+    "value": 132264.0,
+    "unit": "cells",
+    "description": "1 km x 1 km grid cells covering Meta, Tolima and Valle del Cauca before the four hard filters (D-56)",
+    "as_of": "2026-12-02"
+  },
+  {
+    "key": "n_cells_candidate_3_departments",
+    "value": 21977.0,
+    "unit": "cells",
+    "description": "Grid cells passing the four hard filters (D-56) in Meta, Tolima and Valle del Cauca; border cells are partial, so their area is the sum of candidate_area_km2_*",
+    "as_of": "2026-12-02"
   }
 ]

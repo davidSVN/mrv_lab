@@ -93,3 +93,12 @@ def test_municipal_table_aggregates_by_cell_centre() -> None:
     assert len(t) == 1 and row["municipality"] == "X"  # CO2 has no candidate cell
     assert row["candidate_area_km2"] == 1.5 and row["area_p_net_positive_gt_0_8_km2"] == 1.0
     assert row["median_road_km_to_rock"] == 20.0 and row["share_acid_topsoil"] == 0.5
+
+
+def test_cell_count_entries_count_all_and_candidate_cells() -> None:
+    table = _table()
+    table.loc[table["cell_id"] == "c2", "candidate"] = 0
+    entries = {e["key"]: e for e in rp.cell_count_entries(table, as_of="2026-12-02")}
+    assert entries["n_cells_total_3_departments"]["value"] == 3
+    assert entries["n_cells_candidate_3_departments"]["value"] == 2
+    assert all(e["as_of"] == "2026-12-02" and e["unit"] == "cells" for e in entries.values())
