@@ -200,6 +200,33 @@ def cell_count_entries(table: pd.DataFrame, as_of: str | None = None) -> list[di
     ]
 
 
+def breakeven_entries(table: pd.DataFrame, as_of: str | None = None) -> list[dict]:
+    """Per department: share of candidate cells beyond the break-even distance (margin < 0).
+
+    Same rule as the margin map title. The denominator is every candidate cell, so cells without a
+    result (missing pH or temperature, ~2 %) count as neither beyond nor within.
+    """
+    as_of = as_of or date.today().isoformat()
+    base = table[(table["scenario_id"] == db.BASE_SCENARIO) & (table["candidate"] == 1)]
+    out = []
+    for dept, slug in DEPARTMENTS.items():
+        d = base[base["department"] == dept]
+        if d.empty:
+            continue
+        margin_km = d["breakeven_km"] - d["road_km"]
+        out.append(
+            _entry(
+                f"share_cells_beyond_breakeven_medium_{slug}",
+                (margin_km < 0).mean(),
+                "fraction",
+                f"Share of {dept} candidate cells whose road distance to rock exceeds the "
+                "break-even distance (net removal < 0), medium grain, 10 years",
+                as_of,
+            )
+        )
+    return out
+
+
 def municipal_entries(munis: pd.DataFrame, as_of: str | None = None) -> list[dict]:
     """Per department: municipalities with candidate land and with land where P(net > 0) > 0.8."""
     as_of = as_of or date.today().isoformat()
@@ -528,6 +555,7 @@ def run(path: Path | None = None) -> dict[str, Path]:
     munis = municipalities.run(table, paths["municipalities"], path)
     entries += municipal_entries(munis, entries[0]["as_of"] if entries else None)
     entries += cell_count_entries(table)
+    entries += breakeven_entries(table)
     paths["results"] = out_dir / "results.json"
     paths["results"].write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
 

@@ -102,3 +102,11 @@ def test_cell_count_entries_count_all_and_candidate_cells() -> None:
     assert entries["n_cells_total_3_departments"]["value"] == 3
     assert entries["n_cells_candidate_3_departments"]["value"] == 2
     assert all(e["as_of"] == "2026-12-02" and e["unit"] == "cells" for e in entries.values())
+
+
+def test_breakeven_entries_share_beyond() -> None:
+    table = _table()
+    table.loc[table["cell_id"] == "c1", "road_km"] = 500.0
+    entries = {e["key"]: e["value"] for e in rp.breakeven_entries(table, as_of="2026-12-03")}
+    assert entries["share_cells_beyond_breakeven_medium_meta"] == pytest.approx(0.5)
+    assert entries["share_cells_beyond_breakeven_medium_tolima"] == pytest.approx(0.0)

@@ -798,6 +798,11 @@ so figures stay in `data/interim/erw_siting/report/figures/`.
   now computed from the cell table, and `report.cell_count_entries` adds
   `n_cells_total_3_departments` and `n_cells_candidate_3_departments` to `results.json` (appended;
   the other 71 entries are unchanged).
+- **Key added (2026-12-03)** — `report.breakeven_entries` adds
+  `share_cells_beyond_breakeven_medium_{meta,tolima,valle}` (margin < 0, same rule as the margin map
+  title): Meta 0.298, Tolima 0.0003, Valle 0. With Meta's 0.682 net-positive share, the remaining
+  0.020 are the candidate cells without a result (missing pH or temperature, see F7). Appended; the
+  other 73 entries are unchanged.
 
 ---
 
