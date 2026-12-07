@@ -34,7 +34,7 @@ its source and checked in every run).
 `data/interim/erw_siting/` (clean layers, `erw_siting.gpkg`, QC maps in `qc/`). Both gitignored.
 
 **Open items outside the code.**
-- SGC written answer on publishing derived geology (D-08); email sent by David (reported 2026-11-18);
+- SGC written answer on publishing derived geology (D-08); an email reported sent on 2026-11-18 could not be found later, so the consultation was (re)sent on 2026-12-07 (D-70);
   until then F2/F3/F5 rock results are internal.
 - Route-validation source (documented road distances) for ~20 example routes (D-47).
 - Credentials: Copernicus CDS token saved in the cloud environment (never in the repo).
