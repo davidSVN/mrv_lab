@@ -1,4 +1,19 @@
 {
+  "raw/capture/lefebvre_2019.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "e5adebaaa299196f2e425c7bc0885e10365868525bc0bfd939566f4bea3f5bfb",
+    "url": "https://aura.abdn.ac.uk/server/api/core/bitstreams/2b796f02-b577-4b8d-9f8f-659cf66f431e/content"
+  },
+  "raw/capture/lewis_2021.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "9ac1669b3c732072443045cfa30b577dd836c2d61fdf13f0851534128daf38fc",
+    "url": "https://researchonline.jcu.edu.au/68920/1/68920.pdf"
+  },
+  "raw/capture/renforth_henderson_2017.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "8be848d3b418c81c12c678e18aa560bf0f06891560af4f35fa0e1a229bca632d",
+    "url": "https://www.vliz.be/imisdocs/publications/ocrd/360528.pdf"
+  },
   "raw/chirps/chirps_1991_01.tif": {
     "first_recorded": "2026-11-14",
     "sha256": "2701736b9f93bb82886cd06aac2c4040546adf2549d0912c48b55943488271bd",
@@ -1939,6 +1954,46 @@
     "sha256": "82aeec012e5bd6957045476c509ac03a435a6ce7b9e87dd7b12d262fb15cff3e",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N05_00_W078_00_DEM/Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif"
   },
+  "raw/emission_factors/fecoc_2016.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "f3b7b47b3b1aa9b4fe1ad3570263e26480abe3968e8415e3ce5cccff65d3b505",
+    "url": "https://app.upme.gov.co/Calculadora_Emisiones1/new/Informe_Final_FECOC_Correcciones_UPME_FunNatura.pdf"
+  },
+  "raw/emission_factors/lefebvre_2019.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "e5adebaaa299196f2e425c7bc0885e10365868525bc0bfd939566f4bea3f5bfb",
+    "url": "https://aura.abdn.ac.uk/server/api/core/bitstreams/2b796f02-b577-4b8d-9f8f-659cf66f431e/content"
+  },
+  "raw/emission_factors/ruan_2026.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "fba682a4213ef1a42ed5ea0058946390f3f8a9da367407e01fb42cecc8006f06",
+    "url": "https://link.springer.com/content/pdf/10.1007/s44246-026-00282-4.pdf"
+  },
+  "raw/emission_factors/sicetac_andi_2024.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "1829dabf0eff1fc2698220325afeb4d25c899948cc07db5ba266afdcf228ca9a",
+    "url": "https://www.andi.com.co/Uploads/SICETAC%20CAMBIOS%20E%20IMPACTOS.pdf"
+  },
+  "raw/emission_factors/upme_085_2026.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "f4ce526e691d4d1ac0f17ca94d89720888ce4c43ca7508224e743a3f6e48ab92",
+    "url": "https://docs.upme.gov.co/Normatividad/085_2026.pdf"
+  },
+  "raw/emission_factors/upme_1198_2024.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "a6bec619d517abbcbcf5515792db981fc77f6ea6750e2e9f3ab5311392c3cd49",
+    "url": "https://www.andi.com.co/Uploads/1198_2024.pdf"
+  },
+  "raw/emission_factors/upme_705_2024.htm": {
+    "first_recorded": "2026-11-16",
+    "sha256": "7b7ed20e972e89e6cb646c11659a7ea69d3efaa25211b3b6487283d912ae63b9",
+    "url": "https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_upme_0705_2024.htm"
+  },
+  "raw/emission_factors/upme_freight_baseline.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "a12f8622f00bc7d37b89a650995b08930c59871929ceb0435821ef8d28261593",
+    "url": "https://docs.upme.gov.co/DemandayEficiencia/Documents/1_Reporte_linea_base_EE_carga.pdf"
+  },
   "raw/era5land/e_1991-2020_monthly.tif": {
     "first_recorded": "2026-11-13",
     "sha256": "0bab2fd4a4f2b4d025952050f1c72c13fe40f12043a12f966298fad990c3a97c",
@@ -1954,6 +2009,11 @@
     "sha256": "8383e86f17e20ecf6f63958dc433b16cf0234a82674533cd85407e6a54f618b8",
     "url": "CDS reanalysis-era5-land-monthly-means t2m area=[5.52, -77.76, 1.4, -70.87] 1991-2020"
   },
+  "raw/era5land/t2m_2021-2025_monthly.tif": {
+    "first_recorded": "2026-11-18",
+    "sha256": "2b6860718861c4fa965db23fbd893571c02d469b909e0dbdc98e899d530fcda0",
+    "url": "CDS reanalysis-era5-land-monthly-means t2m area=[5.52, -77.76, 1.4, -70.87] 2021-2025"
+  },
   "raw/era5land/tp_1991-2020_monthly.tif": {
     "first_recorded": "2026-11-13",
     "sha256": "1cbd9faee728e1a5c9d4bb257c365227332697dde0bf189dc21bebdbe3b8a968",
@@ -1963,6 +2023,11 @@
     "first_recorded": "2026-11-12",
     "sha256": "5e058b9e44eb4c83e4a33ea507c636029d08ddc6c93797f6963de99bf3f7cef2",
     "url": "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/COL/ADM1/geoBoundaries-COL-ADM1.geojson"
+  },
+  "raw/hdx_cod_ab/col_admin_gdb.zip": {
+    "first_recorded": "2026-11-25",
+    "sha256": "915a3bd2dd66584ce524828ef85794740255ee4c408d57d24a178af247e0f810",
+    "url": "https://data.humdata.org/dataset/50ea7fee-f9af-45a7-8a52-abb9c790a0b6/resource/da4a3090-43d7-4f0b-8b51-2de9718f69c4/download/col-administrative-divisions-geodatabase.zip"
   },
   "raw/mapbiomas/INTEGRACION-COLOMBIA-COL3-2024.tif": {
     "first_recorded": "2026-11-13",
@@ -1974,15 +2039,40 @@
     "sha256": "da47570e21f524a899b5f3753f53b62f00599ad4a0862f9878ea437484d2b1b5",
     "url": "https://production-raw-data-api.s3.amazonaws.com/ISO3/COL/roads/hotosm_col_roads_osm_gpkg.zip"
   },
+  "raw/rock_chemistry/garcia_casco2020_sgc.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "d96eb645239ee12f103be03fe9a88a648f5ed671ebb9f8dafb6be3c3aa6a889f",
+    "url": "https://www2.sgc.gov.co/LibroGeologiaColombia/tgc/sgcpubesp36201902.pdf"
+  },
+  "raw/rock_chemistry/kerr2002_jgr.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "ac92241a258f0ea33b2b4c170859dc5ba1c55f2c92561f46007e561e78c85c1a",
+    "url": "https://ir.library.oregonstate.edu/downloads/sj139345x"
+  },
   "raw/runap/runap_latest.zip": {
     "first_recorded": "2026-11-12",
     "sha256": "90f39221a5161561299429f917acf51763d232f5716eaafc80ae05f520b5a4cd",
     "url": "https://storage.googleapis.com/pnn_geodatabase/runap/latest.zip"
   },
+  "raw/sensitivity/rinder_von_hagke_2021.pdf": {
+    "first_recorded": "2026-11-18",
+    "sha256": "7f6a2368a30be6f1bf470374cbe8d177f676ef9b1a11245d543b314bc1a5efd3",
+    "url": "https://www.remineralize.org/wp-content/uploads/2022/05/1-s2.0-S0959652621023969-main.pdf"
+  },
   "raw/sgc/mgc2023.gdb.zip": {
     "first_recorded": "2026-11-13",
     "sha256": "e7b0e9733dc92a72d33e1578d92717774e2a43d6bc67f23e9ad567931db39167",
     "url": "https://www2.sgc.gov.co/MGC/Documents/MGC_2023/mgc2023.gdb.zip"
+  },
+  "raw/soil_losses/bertagni_porporato_2022.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "4fa5230e0f3c78813a3b365758c5bced08e05d5d09a3bc6876bd0a3c2f54eb14",
+    "url": "https://iris.polito.it/retrieve/handle/11583/2994886/769438"
+  },
+  "raw/soil_losses/est_2026_soil_acidity.xml": {
+    "first_recorded": "2026-11-16",
+    "sha256": "119dcf4cf0bfe158578b1b73d8db9561480c71ade4534478a1d9b63f1b257970",
+    "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=42611468&retmode=xml"
   },
   "raw/soilgrids/Meta/bdod_0-5cm_Q0.05.tif": {
     "first_recorded": "2026-11-13",
@@ -2753,5 +2843,20 @@
     "first_recorded": "2026-11-13",
     "sha256": "f1b41f56eca350b4d8067152a60b361f085aa2a3e737b7dabdb09055b0d9e831",
     "url": "https://geoservicios.upra.gov.co/arcgis/rest/services/ordenamiento_productivo/frontera_agricola_frontera_agricola_condicionada/MapServer/0/query?where=cod_depart%3D%2776%27&outFields=objectid%2Cdepartamen%2Ccod_dane_mpio%2Cmunicipio%2Ctipo_frontera&orderByFields=objectid&resultOffset=8000&resultRecordCount=2000&outSR=4326&f=geojson"
+  },
+  "raw/weathering/garcia_casco_2020.pdf": {
+    "first_recorded": "2026-11-18",
+    "sha256": "d96eb645239ee12f103be03fe9a88a648f5ed671ebb9f8dafb6be3c3aa6a889f",
+    "url": "https://www2.sgc.gov.co/LibroGeologiaColombia/tgc/sgcpubesp36201902.pdf"
+  },
+  "raw/weathering/palandri_kharaka_2004.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "9298b618c206da1e4673dae51b904689eff4f5f68a40eddcf13af2eb0d6c2d7e",
+    "url": "https://pubs.usgs.gov/of/2004/1068/OFR_2004_1068_old.pdf"
+  },
+  "raw/weathering/strefler_2018.pdf": {
+    "first_recorded": "2026-11-16",
+    "sha256": "11677b0af940368a9115e2687562a0510de30ad9ab608454fda679220dd5d67e",
+    "url": "https://iopscience.iop.org/article/10.1088/1748-9326/aaa9c4/pdf"
   }
 }

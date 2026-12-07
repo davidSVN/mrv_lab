@@ -23,13 +23,13 @@ v0.2 changes vs. v0.1 (agreed with David):
 ## 0. Status
 
 Legend: ✅ done · 🔄 in progress · ❓ decision pending · ⛔ blocked · ⏳ not started.
-Decision IDs (D-xx, with hyphen) and rules (R-xx) are explained in the journal. Data sources are D1–D20
-(no hyphen).
+Decision IDs (D-xx, with hyphen) and rules (R-xx) are explained in the journal. Data sources are D1–D30
+(no hyphen; D21–D30 added in F4, see `data/SOURCES.md`).
 
 | Phase / step | What | Status | Pending / blocker |
 |---|---|---|---|
 | P0 | Workspace: plan, analysis folder, CLAUDE.md layout | ✅ | — |
-| F0a · T0 | Does this map already exist? | ❓ | David's search; the first research received covered actors, not maps (D-07) |
+| F0a · T0 | Does this map already exist? | ✅ | Verdict PARTIAL: no equivalent for Colombia; closest is a global web tool (ERW Atlas) without LCA or net removal (R03a, D-55). No further search |
 | F0b | License rows in `data/SOURCES.md` | ✅ | D1 publication blocked until SGC answers (D-08); D3 dropped (D-09) |
 | F1 · step 0 | Download helper with SHA-256 pinning | ✅ | — |
 | F1 · step 1 | Pilot departments (clipping mask) | ✅ | — |
@@ -41,22 +41,33 @@ Decision IDs (D-xx, with hyphen) and rules (R-xx) are explained in the journal. 
 | F1 · step 6b | Rainfall + dry months (CHIRPS), temperature + actual evaporation (ERA5-Land) | ✅ | 1991-2020 normals; recent-climate sensitivity (1996-2025) later in F7 |
 | F2 | Lithology: all 194 SGC units classified Apta / Mixta / No apta, with rock types | ✅ | Reviewed by David, proposal accepted (D-43); results internal until SGC answers (D-08) |
 | F3 | Rock sources (potential, from suitable polygons near roads) | ✅ | 3,130 potential points (D-46) |
-| F4 | Parameter registry with sources, incl. exchangeable Al / base saturation (D20) | 🔄 | Structure + validator done; 31 parameters, all `missing`; being filled in a separate chat, group by group (D-48) |
-| F5a | Data model and storage: cell tables with every variable (D-24) | ✅ | 9-table GeoPackage schema (D-44, D-45) |
+| F4 | Parameter registry with sources, incl. exchangeable Al / base saturation (D20) | ✅ | 40/41 ok (+2 serpentinization parameters, D-57), every value checked against its source by code (D-49, D-51–D-54); exchangeable Al stays missing and unused (G-02). Rock, emissions, weathering approved by David; capture, application, soil decided on sources at his request |
+| F5a | Data model and storage: cell tables with every variable (D-24) | ✅ | 12-table GeoPackage: 9 cell/rock/run tables (D-44, D-45) + parameters / scenarios / scenario_parameters (D-50) |
 | F5 | Grid, masks, routing | ✅ | 132,264 cells; route validation source still missing (D-47) |
-| F6 | Deterministic calculation, three pilot departments | ⏳ | Needs F4 values; checkpoint: re-plan if net < 0 everywhere. Run with Opus (David, 2026-11-16) |
+| F6 | Deterministic calculation, three pilot departments | ✅ | Code + first run done (D-56): 3 grain runs in `cell_results`; checkpoint passed (net > 0 in part of every department). Results internal until SGC answers (D-08). Approved by David 2026-11-18 (D-63) |
 | F1–F6 national | Scale to the country | ⏳ | — |
-| F7 | Monte Carlo + sensitivity | ⏳ | Includes recent-climate run (1996-2025) and Meta single-source dependency (84 % of cells from one source) |
-| F8 | Report | ⏳ | Official municipal boundaries (DANE unreachable, D-11) |
+| F7 | Monte Carlo + sensitivity | ✅ | First run done 2026-11-18 (D-60; ~90 s): per-cell draws in npz (~230 MB), P5/P50/P95 and P(net > 0) in `cell_results`, tornado, 5 assumption scenarios. Results internal (D-08). Pending David's review. Second round run (D-62): s6 no ultramafic, s7 Rinder fine grinding (verified), s8 temperature 1996–2025; light results history. Approved by David 2026-11-18 (D-63) |
+| F8 | Publication: README (Data, Method, Result, Limitations), figures, `results.json`, municipal tables | ✅ | README, `results.json`, 5 figures and municipal table published (D-65 to D-68); SGC risk accepted by David |
+| F8b | Publication series (up to 12 LinkedIn posts in English, business audience); plan kept private | 🔄 | Plan v0.1 written (D-69); reference figures + data built (`post_figures.py`); posts 11–12 need analysis 02 |
+| A02 | Analysis 02: ERW economics in Colombia ([plan](cdr_market_colombia.md)) | ⏳ | Waiting for research R11–R16 (David) |
+| R10 SGC licence research | Licence of the SGC geodatabase from public documents, legal frame, alternatives (David, separate chat) | ⏳ | Prompt given 2026-11-19; written evidence of CC BY 4.0 for the GDB would lift D-08 |
 | F9 | Migration to PostgreSQL + PostGIS (same schema, `ogr2ogr`) | ⏳ | Triggered by a dashboard / web app, several writers or national scale (D-44) |
+| R09 health research | Health risk per rock unit: asbestos, silica, metals, law, protocols, lab tests (David, separate chat) | ⏳ | Columns ready, all `pending` (D-61); levels assigned only with sourced criteria |
+| Study guide | Spanish study guide of every chemical / technical term and formula, with worked examples from this analysis (private page) | ⏳ | Requested by David 2026-11-16; term backlog in the journal; delivered at the end |
+| F10 | Scenario dashboard: every variable as a filter or parameter (D-58); compare scenarios; 3D view of Monte Carlo results per cell (exploration only, not for publication) | ⏳ | After F7, on PostGIS (F9); uses `scenarios` (incl. `filters_json`); routes precomputed per rock type; only `base` is citable (D-50) |
 
-Next action: F4 — fill parameters group by group (rock → emissions → weathering → soil →
-application) in a separate chat, each group reviewed by David. Then F6 in this chat.
+Next action: F8b post 1 (David chooses date and format); research R11–R16 for analysis 02.
 
-**Resume point (2026-11-16).** Read this §0, the journal (section "Resume point") and CLAUDE.md.
-Data for F1–F5 is processed and stored in `data/interim/erw_siting/erw_siting.gpkg` (gitignored);
+**Open decisions (David).** Showcase beyond 2D figures (later); F8b content (after F8).
+
+**Answers awaited.** SGC written answer (publication goes ahead at David's risk, D-65); David's research R09 (health risk) and R10 (SGC
+licence); a documented route-distance source to validate routes (D-47); optional paywalled PDFs
+(Kerr et al. 1997; Su et al. 2026 full text) and the Strefler 2018 supplement.
+
+**Resume point (2026-11-21).** Read this §0, the journal (section "Resume point") and CLAUDE.md.
+Data for F1–F7 is processed and stored in `data/interim/erw_siting/erw_siting.gpkg` (gitignored);
 `uv run python analyses/01_erw_siting_colombia/analysis.py` rebuilds everything from `data/raw/`.
-Open items outside the code: T0 novelty search (David), SGC written answer (D-08), route-validation
+Open items outside the code: SGC written answer (D-08; email sent by David, reported 2026-11-18), route-validation
 source (D-47).
 
 Future (not scheduled, far from now):
@@ -68,7 +79,12 @@ Future (not scheduled, far from now):
   instead of 2024 only.
 - Research question (D-38): how the location of rock sources in each department changes transport
   emissions relative to removal, and how departments compare.
+- Land-use purpose (D-59): compare cells by use — cropland only vs pasture / savanna — to assess how
+  ERW behaves on land dedicated to food production versus grazing or other rural uses. Needs a
+  cropland vs pasture split (MapBiomas class 21 mixes both, G-09) and the `include_grassland`
+  filter (D-58). Not in the base analysis.
 - Rock catalogue (D-39): select any rock type, with properties from F4, and re-run the analysis.
+  Delivered through the scenario dashboard (F10, D-50).
 - Slope view switch (D-36): interactive toggle between raw and smoothed slope maps; choose which feeds the filter.
 - ENSO / seasonal variability (D-21): El Niño / La Niña effect on rainfall per zone (CHIRPS since 1981
   + NOAA ENSO index) for project-level forecasting and MRV risk. Not needed for long-term screening.
@@ -132,9 +148,9 @@ Rule: each source gets a row in `data/SOURCES.md` (URL, access date, license, re
 | D11 | Topography | Copernicus DEM GLO-30 | Slope filter | Verify | — |
 | D12 | Roads | OpenStreetMap, HOT export on HDX (Geofabrik unreachable) | Rock access, road distance | ODbL 1.0 | ✅ Downloaded (snapshot 2026-11-02) |
 | D13 | Official roads (backup) | INVÍAS national road network | Validate OSM primary roads | Verify | — |
-| D14 | Diesel emission factor | UPME, FECOC | Truck emissions | Verify | — |
-| D15 | Grid emission factor | UPME/XM, SIN emission factor | Grinding emissions | Verify | — |
-| D16 | Rock chemistry | Literature (whole-rock analyses of Colombian basalts; SGC geochemistry if published) | CaO, MgO, Na₂O, K₂O → capture potential | Per article | To search |
+| D14 | Diesel emission factor | UPME, FECOC (2016): 10.180 kg CO2/gal | Truck and spreading emissions | Unclear; values quoted | ✅ (D-51) |
+| D15 | Grid emission factor | UPME Res. 085/2026: 0.220 kg CO2e/kWh (2024 inventory factor) | Grinding emissions | Official regulation | ✅ (D-51) |
+| D16 | Rock chemistry | Kerr et al. 2002 (basalts, SW Colombia) and García-Casco et al. 2020 (Medellín ultramafics) | CaO, MgO, Na₂O, K₂O → capture potential | Unclear; aggregates only | ✅ (D-49) |
 | D17 | Admin boundaries | DANE, Marco Geoestadístico Nacional | Aggregate by municipality / department | Use + transform with citation | ⛔ Unreachable from the cloud session (D-11) |
 | D17b | Admin boundaries (clipping only) | geoBoundaries COL ADM1 (OSM-derived) | Clip layers to pilot departments | ODbL 1.0 | ✅ Downloaded, pinned (D-11) |
 | D18 | Protected areas | RUNAP, Parques Nacionales Naturales (`latest.zip`, linked by PNNC) | Hard exclusion filter | CC BY-SA 4.0 (stricter reading, D-10) | ✅ Downloaded, pinned, mask built |
@@ -168,19 +184,23 @@ Each cell is assigned the source with the highest `net_ij` (normally the nearest
 
 ### 5.2 Gross CDR per tonne of rock (`potential.py`)
 
-1. **Theoretical maximum** from the cation-based capture-potential formula. The exact formula, molar
-   masses, unit convention (oxide wt% → requires /100) and η are taken **from the cited source**
-   (e.g. Renforth 2012) and tested against a worked example from that source.
-2. **Dissolved fraction over the horizon** `f_diss`: literature range by grain size, adjusted by a
-   relative climate factor:
-   - temperature: Arrhenius correction relative to 25 °C, Eₐ from literature;
-   - water: increasing, saturating factor of rainfall or water surplus (rain − ET), with the number of
-     dry months (from CHIRPS monthly) as a seasonality check (D-22).
-   This is a **relative index**, not a geochemical model. Documented as such.
-3. **Soil losses** `f_loss`, function of SoilGrids pH and CEC:
-   - in acidic soil, part of the cations neutralises acidity (Al³⁺, H⁺) instead of capturing CO₂;
-   - part is retained on the exchange complex.
-   Wide range, sourced, flagged as the most uncertain assumption.
+1. **Theoretical maximum** counted by charges (D-53; Lewis et al. 2021 Eq. 4):
+   `R_CO2 = M_CO2/100 × 2η × Σ(wt%_oxide / M_oxide)` for CaO, MgO, Na₂O, K₂O (each releases 2 moles
+   of charge per mole of oxide); η = 0.831 mol CO₂ per mole of charge (Renforth & Henderson 2017,
+   ocean pathway). Tested against the source's worked figure (1.66 mol CO₂ per mol Ca²⁺). Lewis
+   Eq. 5 (0.5ω for alkalis) and its Table 6 values are not reproducible and not used.
+2. **Dissolved fraction over the horizon** `f_diss`, computed per cell (D-52):
+   `f_diss = min(1, SSA(P80) × WR × M × s/yr × years × Arrhenius(T_cell))` (Strefler et al. 2018,
+   Eq. 2; SSA = 69.18·P80^−1.24 m²/g; WR at pH 7 and 25 °C; Eₐ from Palandri & Kharaka 2004).
+   - temperature: Arrhenius correction relative to 25 °C (ERA5-Land mean temperature of the cell);
+   - water: **no factor** (no sourced function found); dry months (CHIRPS) reported as a flag (D-52);
+   - pH: not in the rate (WR at pH 7); soil acidity enters through `f_loss`.
+   Lab-based rates with a three-order range: a **relative index**, not a geochemical model.
+3. **Soil losses** `f_loss`, two classes by SoilGrids pH (H₂O, 0–30 cm) (D-54):
+   pH < 5.5 → 0.68 (range 0.35–0.68); pH ≥ 5.5 → 0.33 (range 0–0.33). From Su et al. 2026 (ES&T,
+   soil columns: cation-based CDR overestimated 1.5–3.1×, most in acidic soil) and Bertagni &
+   Porporato 2022 (alkalinity captures ~no CO₂ below pH 5; transition 4.5–6.5). CEC and exchangeable
+   Al not used (an acidity mass balance is future work, G-02). Flagged as the most uncertain term.
 4. `CDR_gross = CDR_max × f_diss × (1 − f_loss)`.
 
 Optional scenario (only with a source): avoided lime emissions where rock replaces agricultural lime.
@@ -256,12 +276,22 @@ data/processed/            # derived data only where licenses allow
 src/mrv_lab/erw_siting/
   regions.py               # ✅ pilot departments (clipping mask)
   geometry.py              # shared polygon repair helpers
-  database.py              # ✅ GeoPackage schema: 9 tables, PostGIS-portable (F5a)
+  database.py              # ✅ GeoPackage schema: 12 tables, PostGIS-portable (F5a, D-50)
   protected_areas.py       # ✅ RUNAP exclusion mask (step 2)
   agricultural_frontier.py # ✅ UPRA frontier, both types labelled (step 3)
   soil.py                  # ✅ SoilGrids 0-30 cm grids (step 4)
   land_cover.py            # ✅ MapBiomas 2024 classes + agricultural use (step 5)
-  registry.py              # 🔄 YAML parameter registry + validator (F4)
+  registry.py              # ✅ YAML parameter registry + validator (F4)
+  rock_chemistry.py        # ✅ rock oxides recomputed from source tables (F4, D-49)
+  emission_factors.py      # ✅ lca factors checked against sources, Bond grinding (F4, D-51)
+  weathering.py            # ✅ dissolved fraction per cell: Strefler Eq. 2 + Arrhenius (F4, D-52)
+  capture.py               # ✅ R_CO2 by charges, eta = 0.831 (F4, D-53)
+  soil_losses.py           # ✅ f_loss by pH class (F4, D-54)
+  net_removal.py           # ✅ F6 net removal per cell, 3 grain runs, QC (D-56, D-58)
+  monte_carlo.py           # ✅ F7 Monte Carlo per cell + tornado (D-60)
+  sensitivity.py           # ✅ F7 assumption scenarios 1-8 (D-60, D-62)
+  history.py               # ✅ summary snapshots per version (D-62)
+  literature.py            # ✅ download, pin and check numbers quoted from documents
   lithology.py             # SGC units → mafic / ultramafic / unsuitable
   quarries.py              # ✅ suitable rock near truck roads → potential sources (F3, D-46)
   grid.py                  # ✅ 1 km grid, cell filters and values (F5)

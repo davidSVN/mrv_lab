@@ -24,17 +24,26 @@ from pathlib import Path
 from mrv_lab import io
 from mrv_lab.erw_siting import (
     agricultural_frontier,
+    capture,
     cells_pipeline,
     climate,
     database,
+    emission_factors,
     land_cover,
     lithology,
+    monte_carlo,
+    net_removal,
     protected_areas,
     quarries,
     regions,
     registry,
+    report,
+    rock_chemistry,
+    sensitivity,
     soil,
+    soil_losses,
     terrain,
+    weathering,
 )
 
 ANALYSIS_DIR = Path(__file__).resolve().parent
@@ -170,11 +179,78 @@ if registry_problems:
     raise ValueError(f"Parameter registry invalid: {registry_problems}")
 missing_parameters = registry.missing(parameters)
 
-# %% [markdown]
-# ## Compute
-# Units in variable names when ambiguous: `tonnes_tco2e`, `price_usd_per_t`.
+# %%
+# Rock group: recompute every value from the source tables (D-49); fail if the YAML drifted.
+rock_texts = {k: io.pdf_text(p) for k, p in rock_chemistry.download().items()}
+rock_mismatch = registry.check_values(parameters, rock_chemistry.registry_values(rock_texts))
+if rock_mismatch:
+    raise ValueError(f"rock.yaml differs from the sources: {rock_mismatch}")
+rock_samples = rock_chemistry.sample_sets(rock_texts)
 
 # %%
+# lca group: every transcribed number is checked against its source text; derived values
+# (Bond grinding, L/gal, medians) are recomputed with the grain classes of grain.yaml (D-51).
+ef_texts = {k: emission_factors.source_text(p) for k, p in emission_factors.download().items()}
+p80_um = {c: registry.value(parameters, f"p80_um_{c}") for c in ("coarse", "medium", "fine")}
+lca_problems = emission_factors.verify(ef_texts) + registry.check_values(
+    parameters, emission_factors.registry_values(p80_um)
+)
+if lca_problems:
+    raise ValueError(f"lca.yaml differs from the sources: {lca_problems}")
+
+# weathering group: kinetics checked against Strefler 2018 and Palandri & Kharaka 2004 (D-52).
+weathering_problems = weathering.verify(weathering.texts()) + registry.check_values(
+    parameters, weathering.registry_values(rock_samples["ultramafic"])
+)
+if weathering_problems:
+    raise ValueError(f"weathering.yaml differs from the sources: {weathering_problems}")
+
+# capture + application groups: eta (Renforth & Henderson 2017), rate and horizon (D-53).
+capture_problems = capture.verify(capture.texts()) + registry.check_values(
+    parameters, capture.registry_values()
+)
+if capture_problems:
+    raise ValueError(f"capture/application YAML differs from the sources: {capture_problems}")
+
+# soil-loss group: two pH classes from Su et al. 2026 and Bertagni & Porporato 2022 (D-54).
+soil_problems = soil_losses.verify(soil_losses.texts()) + registry.check_values(
+    parameters, soil_losses.registry_values()
+)
+if soil_problems:
+    raise ValueError(f"soil_losses.yaml differs from the sources: {soil_problems}")
+
+# %%
+# Registry -> GeoPackage: `parameters` (read-only copy) + the citable `base` scenario (D-50).
+database.write_parameters(parameters)
+print({name: len(s) for name, s in rock_samples.items()})
+
+# %% [markdown]
+# ## Compute
+# ### F6 — Deterministic net removal per cell (D-56)
+# One run per grain class (base = medium); results stay internal until SGC answers (D-08), so
+# nothing goes to results.json yet. Units: t CO2 per t rock, t CO2/ha/yr, km.
+
+# %%
+f6_results, f6_qc = net_removal.run()
+f6_summary = net_removal.summary(f6_results)
+if (f6_results.loc[f6_results["scenario_id"] == "base", "net_tco2_per_t"] <= 0).all():
+    print("CHECKPOINT: net removal <= 0 in every candidate cell (base) — re-plan before F7.")
+
+# %% [markdown]
+# ### F7 — Monte Carlo per cell, tornado and assumption scenarios (D-60)
+# 1,000 draws (fixed seed) per grain run; per-cell draws kept in data/interim (npz); five
+# deterministic assumption scenarios. Internal until SGC answers (D-08).
+
+# %%
+f7_mc = monte_carlo.run(rock_samples, parameters)
+f7_assumptions = sensitivity.run()
+
+# %% [markdown]
+# ### F8 — Publication (D-65, D-66): results.json, README Result block, figures
+# Published at David's risk while the SGC's written confirmation is pending (D-65).
+
+# %%
+f8_paths = report.run()
 
 # %% [markdown]
 # ## Figure
@@ -223,3 +299,8 @@ if __name__ == "__main__":
     print(f"Rock sources: {len(rock_sources)} potential points (internal)")
     print(f"F5 QC: {', '.join(str(v.relative_to(root)) for v in f5_qc.values())}")
     print(f"Parameters: {len(parameters)} ({len(missing_parameters)} missing)")
+    print(f"F6 (internal): {', '.join(str(v.relative_to(root)) for v in f6_qc.values())}")
+    print(f6_summary.to_string(index=False))
+    f7_paths = {**f7_mc, **f7_assumptions}
+    print(f"F7 (internal): {', '.join(str(v.relative_to(root)) for v in f7_paths.values())}")
+    print(f"F8: {', '.join(str(v.relative_to(root)) for v in f8_paths.values())}")

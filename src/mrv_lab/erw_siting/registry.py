@@ -39,7 +39,9 @@ def load(directory: Path | None = None) -> pd.DataFrame:
         content = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         for param in content.get("parameters", []):
             rows.append({"group": content.get("group"), "file": path.name, **param})
-    return pd.DataFrame(rows)
+    table = pd.DataFrame(rows)
+    # pandas turns None into NaN in columns that also hold numbers; keep None (= empty in YAML).
+    return table.astype(object).where(table.notna(), None)
 
 
 def validate(table: pd.DataFrame) -> list[str]:
@@ -88,3 +90,18 @@ def value(table: pd.DataFrame, parameter_id: str) -> float:
     if row.iloc[0]["status"] != "ok":
         raise ValueError(f"{parameter_id} is missing: no verified value yet")
     return float(row.iloc[0]["value"])
+
+
+def check_values(table: pd.DataFrame, expected: dict[str, dict]) -> list[str]:
+    """Differences between the registry and values recomputed from the sources (value, range)."""
+    problems = []
+    for pid, exp in expected.items():
+        row = table.loc[table["id"] == pid]
+        if row.empty:
+            problems.append(f"{pid}: not in registry")
+            continue
+        p = row.iloc[0]
+        rng = list(p["range"]) if p["range"] is not None else None
+        if p["value"] != exp["value"] or rng != exp.get("range"):
+            problems.append(f"{pid}: registry {p['value']} {rng} != computed {exp}")
+    return problems

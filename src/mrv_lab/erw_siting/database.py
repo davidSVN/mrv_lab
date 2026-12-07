@@ -9,12 +9,19 @@ Portability rules: SRID 9377 everywhere, explicit primary and foreign keys, plai
 The database lives in ``data/interim/`` (gitignored: it holds SGC-derived data, D-08); this schema
 is code and is versioned. Tables are created empty here and filled in F3, F5, F6 and F7.
 
+Parameters and scenarios (D-50): ``parameters`` is a read-only copy of the YAML registry (the
+YAML stays the reviewed master); ``scenarios`` + ``scenario_parameters`` store only the values a
+scenario changes ("base + overrides"); every ``runs`` row points to its scenario. Only the ``base``
+scenario (all values sourced) is citable; a scenario with overrides is exploratory.
+
 Cells are 1 km x 1 km squares on EPSG:9377 (D-44); a border cell belongs to the department holding
 most of its area. Soil and climate go to the long table ``cell_values`` (one row per cell, variable
 and statistic), so new variables or rock types do not change the schema.
 """
 
+import json
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 import geopandas as gpd
@@ -74,6 +81,7 @@ ATTRIBUTE_TABLES: dict[str, str] = {
             frontier_unconditioned_frac REAL,    -- UPRA "No condicionada" (0-1)
             frontier_conditioned_frac REAL,      -- UPRA "Condicionada" (0-1)
             agro_use_frac REAL,                  -- MapBiomas 2024 classes 21/35/74 (0-1)
+            grassland_frac REAL,                 -- MapBiomas 2024 class 12, grassland (D-58)
             slope_median_pct REAL,
             slope_gt8_frac REAL,
             slope_gt12_frac REAL,
@@ -96,7 +104,10 @@ ATTRIBUTE_TABLES: dict[str, str] = {
             symbol TEXT,
             final_class TEXT NOT NULL,           -- Apta | Mixta | No apta (D-40, D-43)
             rock_types TEXT,                     -- '; '-separated (D-39)
-            ultramafic INTEGER NOT NULL          -- 0/1
+            ultramafic INTEGER NOT NULL,         -- 0/1
+            health_risk TEXT NOT NULL DEFAULT 'pending',  -- low | medium | high | pending (D-61)
+            health_hazards TEXT,                 -- '; '-separated, e.g. asbestos; Ni; Cr
+            health_risk_source TEXT              -- citation of the classification criterion
         )""",
     "cell_routes": """
         CREATE TABLE cell_routes (
@@ -108,12 +119,51 @@ ATTRIBUTE_TABLES: dict[str, str] = {
             last_mile_km REAL,                   -- cell centre to nearest road node
             PRIMARY KEY (cell_id, scenario)
         )""",
+    "parameters": """
+        CREATE TABLE parameters (
+            parameter_id TEXT PRIMARY KEY,       -- id in config/erw_siting/parameters/*.yaml
+            group_name TEXT NOT NULL,            -- rock | capture | weathering | ...
+            name TEXT,
+            value REAL,                          -- NULL while status = missing
+            unit TEXT NOT NULL,
+            range_min REAL,
+            range_max REAL,
+            distribution_json TEXT,              -- {"type": ..., "params": {...}}
+            citation TEXT,
+            doi_or_url TEXT,
+            locator TEXT,                        -- table / page in the source
+            quality TEXT,                        -- primary | secondary | literature | definition
+            status TEXT NOT NULL,                -- ok | missing
+            notes TEXT
+        )""",
+    "scenarios": """
+        CREATE TABLE scenarios (
+            scenario_id TEXT PRIMARY KEY,        -- 'base' = registry values, nothing changed
+            name TEXT NOT NULL,
+            rock_type TEXT,                      -- basalt | gabbro | ultramafic; NULL = per source
+            grain_class TEXT NOT NULL,           -- coarse | medium | fine (grain.yaml, D-51)
+            route_scenario TEXT NOT NULL,        -- cell_routes.scenario: apta | apta_mixta
+            filters_json TEXT,                   -- candidate-filter settings (D-58)
+            citable INTEGER NOT NULL,            -- 1 only when every value is sourced (D-50)
+            author TEXT,
+            created_utc TEXT NOT NULL,
+            notes TEXT
+        )""",
+    "scenario_parameters": """
+        CREATE TABLE scenario_parameters (
+            scenario_id TEXT NOT NULL REFERENCES scenarios (scenario_id),
+            parameter_id TEXT NOT NULL REFERENCES parameters (parameter_id),
+            value REAL NOT NULL,                 -- replaces parameters.value in this scenario
+            note TEXT,
+            PRIMARY KEY (scenario_id, parameter_id)
+        )""",
     "runs": """
         CREATE TABLE runs (
             run_id TEXT PRIMARY KEY,
+            scenario_id TEXT NOT NULL REFERENCES scenarios (scenario_id),
             created_utc TEXT NOT NULL,
             code_commit TEXT,
-            parameters_json TEXT NOT NULL,       -- dose, horizon, grain size, scenario, filters
+            parameters_json TEXT NOT NULL,       -- effective values used (base + overrides)
             seed INTEGER,
             notes TEXT
         )""",
@@ -124,6 +174,7 @@ ATTRIBUTE_TABLES: dict[str, str] = {
             candidate INTEGER NOT NULL,          -- 0/1: passes the four hard filters
             excluded_by TEXT,                    -- protected | frontier | land_use | slope
             rock_source_id TEXT REFERENCES rock_sources (rock_source_id),
+            rock_class TEXT,                     -- basalt | gabbro | ultramafic (D-56)
             road_km REAL,
             cdr_max_tco2_per_t REAL,             -- theoretical capture per t rock
             f_diss REAL,                         -- dissolved fraction over the horizon (0-1)
@@ -134,12 +185,15 @@ ATTRIBUTE_TABLES: dict[str, str] = {
             e_spread_tco2_per_t REAL,
             breakeven_km REAL,
             margin_km REAL,                      -- breakeven_km - road_km
+            net_tco2_per_t REAL,                 -- deterministic net removal per t rock (F6)
+            net_ha_tco2_per_ha_yr REAL,          -- deterministic, x rate / horizon (F6)
             net_ha_p5_tco2_per_ha_yr REAL,
             net_ha_p50_tco2_per_ha_yr REAL,
             net_ha_p95_tco2_per_ha_yr REAL,
             p_net_positive REAL,                 -- probability that net removal > 0
             lime_demand INTEGER,                 -- 0/1: pH < 5.5 (agronomic axis)
             ultramafic_source INTEGER,           -- 0/1: assigned rock is ultramafic (Ni/Cr)
+            source_health_risk TEXT,             -- health_risk of the source's rock unit (D-61)
             data_quality TEXT,                   -- ';'-separated flags
             PRIMARY KEY (run_id, cell_id)
         )""",
@@ -226,7 +280,11 @@ def write_rock_tables(
     ]
     with connect(path) as con:
         con.execute("DELETE FROM rock_units")
-        con.executemany("INSERT INTO rock_units VALUES (?, ?, ?, ?, ?)", rows)
+        con.executemany(
+            "INSERT INTO rock_units (unit_code, symbol, final_class, rock_types, ultramafic) "
+            "VALUES (?, ?, ?, ?, ?)",
+            rows,
+        )
     columns = list(SPATIAL_TABLES["rock_sources"][1])
     # Spatial table: rewritten as a whole through OGR (GeoPackage triggers, see ``connect``).
     gpd.GeoDataFrame(sources[[*columns, "geometry"]], crs=WORK_CRS).to_file(
@@ -260,3 +318,155 @@ def write_table(name: str, frame: pd.DataFrame, path: Path | None = None) -> Non
         con.executemany(
             f"INSERT INTO {name} ({', '.join(frame.columns)}) VALUES ({placeholders})", records
         )
+
+
+BASE_SCENARIO = "base"
+
+
+def parameter_rows(registry_table: pd.DataFrame) -> pd.DataFrame:
+    """Registry table (``registry.load``) -> rows of the ``parameters`` table."""
+
+    def _source(p: dict, key: str) -> str | None:
+        return (p.get("source") or {}).get(key)
+
+    rows = []
+    for p in registry_table.to_dict("records"):
+        rng = p.get("range") or [None, None]
+        dist = p.get("distribution")
+        rows.append(
+            {
+                "parameter_id": p["id"],
+                "group_name": p["group"],
+                "name": p.get("name"),
+                "value": p.get("value"),
+                "unit": p["unit"],
+                "range_min": rng[0],
+                "range_max": rng[1],
+                "distribution_json": json.dumps(dist) if dist else None,
+                "citation": _source(p, "citation"),
+                "doi_or_url": _source(p, "doi_or_url"),
+                "locator": _source(p, "locator"),
+                "quality": p.get("quality"),
+                "status": p["status"],
+                "notes": p.get("notes") or None,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def write_parameters(registry_table: pd.DataFrame, path: Path | None = None) -> None:
+    """Load the registry into ``parameters`` and (re)create the ``base`` scenario.
+
+    Runs, scenario overrides and scenarios depend on ``parameters``, so they are cleared first:
+    the registry is the master and a changed registry starts a fresh set of scenarios.
+    """
+    path = path or database_path()
+    with connect(path) as con:
+        for table in ("cell_results", "runs", "scenario_parameters", "scenarios"):
+            con.execute(f"DELETE FROM {table}")
+    write_table("parameters", parameter_rows(registry_table), path)
+    add_scenario(BASE_SCENARIO, "Registry values (sourced), medium grain", path=path)
+
+
+def add_scenario(
+    scenario_id: str,
+    name: str,
+    overrides: dict[str, float] | None = None,
+    rock_type: str | None = None,
+    grain_class: str = "medium",
+    route_scenario: str = "apta",
+    filters: dict | None = None,
+    author: str | None = None,
+    notes: str | None = None,
+    path: Path | None = None,
+) -> None:
+    """Add a scenario that changes only ``overrides`` (parameter_id -> value).
+
+    ``citable`` is set to 1 only for a scenario without overrides whose values are all sourced
+    (the base); anything else is exploratory and never goes to ``results.json`` (D-50).
+    """
+    overrides = overrides or {}
+    path = path or database_path()
+    with connect(path) as con:
+        known = {r[0] for r in con.execute("SELECT parameter_id FROM parameters")}
+        unknown = set(overrides) - known
+        if unknown:
+            raise KeyError(f"unknown parameters: {sorted(unknown)}")
+        con.execute(
+            "INSERT INTO scenarios (scenario_id, name, rock_type, grain_class, route_scenario, "
+            "filters_json, citable, author, created_utc, notes) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                scenario_id,
+                name,
+                rock_type,
+                grain_class,
+                route_scenario,
+                json.dumps(filters) if filters else None,
+                int(not overrides and rock_type is None and not filters),
+                author,
+                datetime.now(UTC).isoformat(timespec="seconds"),
+                notes,
+            ),
+        )
+        con.executemany(
+            "INSERT INTO scenario_parameters (scenario_id, parameter_id, value) VALUES (?, ?, ?)",
+            [(scenario_id, pid, float(v)) for pid, v in overrides.items()],
+        )
+
+
+def scenario_values(scenario_id: str, path: Path | None = None) -> pd.DataFrame:
+    """Effective parameters of a scenario: base value, override if any, and the value to use."""
+    query = """
+        SELECT p.parameter_id, p.group_name, p.unit, p.status,
+               p.value AS base_value, o.value AS override_value,
+               COALESCE(o.value, p.value) AS value
+        FROM parameters p
+        LEFT JOIN scenario_parameters o
+               ON o.parameter_id = p.parameter_id AND o.scenario_id = ?
+        ORDER BY p.group_name, p.parameter_id"""
+    with connect(path or database_path()) as con:
+        if not con.execute(
+            "SELECT 1 FROM scenarios WHERE scenario_id = ?", (scenario_id,)
+        ).fetchone():
+            raise KeyError(scenario_id)
+        return pd.read_sql_query(query, con, params=(scenario_id,))
+
+
+def append_rows(name: str, frame: pd.DataFrame, path: Path | None = None) -> None:
+    """Insert ``frame`` into an attribute table without deleting existing rows."""
+    path = path or database_path()
+    records = frame.astype(object).where(frame.notna(), None).itertuples(index=False, name=None)
+    placeholders = ", ".join("?" for _ in frame.columns)
+    with connect(path) as con:
+        con.executemany(
+            f"INSERT INTO {name} ({', '.join(frame.columns)}) VALUES ({placeholders})", records
+        )
+
+
+#: Columns added after a database was first built: (table, column, SQL type). :func:`migrate`
+#: adds the missing ones, so an existing GeoPackage keeps working without a full rebuild.
+MIGRATIONS: list[tuple[str, str, str]] = [
+    ("scenarios", "grain_class", "TEXT NOT NULL DEFAULT 'medium'"),
+    ("scenarios", "filters_json", "TEXT"),
+    ("cell_filters", "grassland_frac", "REAL"),
+    ("cell_results", "rock_class", "TEXT"),
+    ("cell_results", "net_tco2_per_t", "REAL"),
+    ("cell_results", "net_ha_tco2_per_ha_yr", "REAL"),
+    ("cell_results", "source_health_risk", "TEXT"),
+    ("rock_units", "health_risk", "TEXT NOT NULL DEFAULT 'pending'"),
+    ("rock_units", "health_hazards", "TEXT"),
+    ("rock_units", "health_risk_source", "TEXT"),
+]
+
+
+def migrate(path: Path | None = None) -> list[str]:
+    """Add every missing column of :data:`MIGRATIONS` (idempotent); returns what was added."""
+    added = []
+    with connect(path or database_path()) as con:
+        for table, column, sql_type in MIGRATIONS:
+            existing = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+            if column not in existing:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}")
+                added.append(f"{table}.{column}")
+    return added
