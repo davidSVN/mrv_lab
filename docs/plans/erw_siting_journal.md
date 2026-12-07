@@ -399,7 +399,7 @@ marked *to verify* need a source before publication.
 |---|---|---|---|---|
 | G-01 | Gridded soil data for Colombia (SoilGrids) are model predictions trained on few local soil profiles; uncertainty is likely high. | F1 step 4 | Soil losses (`f_loss`) are the most uncertain term; local soil sampling would cut uncertainty most. | *To verify:* count of WoSIS/SoilGrids training profiles in Colombia |
 | G-02 | No open gridded exchangeable aluminium / base saturation. | Plan v0.4 (D-23) | Key driver of how much rock alkalinity is lost in acidic soils. | Open |
-| G-03 | Official geological map: license of the GDB unclear (memoir CC BY 4.0 vs. SGC general terms). | F0b (D-08) | Blocks publishing derived rock-suitability maps. | Waiting for SGC |
+| G-03 | Official geological map: license of the GDB unclear (memoir CC BY 4.0 vs. SGC general terms). | F0b (D-08) | Blocks publishing derived rock-suitability maps. | Consultation sent 2026-12-07; waiting for SGC (D-70) |
 | G-04 | Mining-title polygons (ANM) published without a license. | F0b (D-09) | Real quarries cannot be used openly; rock sources stay "potential". | Open |
 | G-05 | Official boundaries (DANE MGN) not downloadable from the cloud environment; geoportal unavailable (HTTP 503) during checks. | F1 step 1 (D-11) | Forces non-official boundaries for clipping. | Open |
 | G-06 | UPRA agricultural frontier service does not declare its version date. | F1 step 3 | Results cannot state which frontier version they use. | Open |
@@ -803,6 +803,12 @@ so figures stay in `data/interim/erw_siting/report/figures/`.
   title): Meta 0.298, Tolima 0.0003, Valle 0. With Meta's 0.682 net-positive share, the remaining
   0.020 are the candidate cells without a result (missing pH or temperature, see F7). Appended; the
   other 73 entries are unchanged.
+- **D-70 (David, 2026-12-07)** — Merge of analysis 01 into `main` with **option A**: D-65 stays
+  (SGC-derived results published at David's risk). The SGC consultation was sent by email on
+  2026-12-07 to the SGC correspondence address, addressed to the Grupo Mapa Geológico de Colombia
+  (questions: licence of the GDB, publication of derived maps and numbers, commercial use, citation
+  formula, restrictions). **No answer received yet**; nothing is recorded as confirmed. When the
+  answer arrives it is added here and in `data/SOURCES.md` (D1), and the README is updated.
 
 ---
 
